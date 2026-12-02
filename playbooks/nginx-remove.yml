@@ -1,0 +1,16 @@
+---
+- name: Remove nginx (demo cleanup)
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Stop nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+        enabled: false
+      failed_when: false
+
+    - name: Remove nginx
+      ansible.builtin.package:
+        name: nginx
+        state: absent

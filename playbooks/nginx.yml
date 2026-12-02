@@ -1,0 +1,42 @@
+---
+- name: Install nginx and publish a demo page
+  hosts: webservers
+  become: true
+  vars:
+    # Override from a Semaphore Variable Group, e.g. {"site_message": "Hello from Semaphore"}
+    site_message: "Deployed by Semaphore"
+  tasks:
+    - name: Refresh apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_os_family == "Debian"
+
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Publish demo index page
+      ansible.builtin.template:
+        src: ../templates/index.html.j2
+        dest: /var/www/html/index.html
+        mode: "0644"
+
+    - name: Enable and start nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Check nginx answers on port 80
+      ansible.builtin.uri:
+        url: http://localhost
+        return_content: true
+      register: page
+      changed_when: false
+      failed_when: inventory_hostname not in page.content
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} is serving: {{ site_message }}"

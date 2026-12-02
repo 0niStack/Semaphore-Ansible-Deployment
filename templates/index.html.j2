@@ -1,0 +1,9 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>{{ inventory_hostname }}</title></head>
+<body style="font-family:sans-serif;text-align:center;margin-top:15vh">
+  <h1>{{ site_message }}</h1>
+  <p>Host: <b>{{ inventory_hostname }}</b> ({{ ansible_default_ipv4.address | default('n/a') }})</p>
+  <p>Managed by Ansible via Semaphore UI</p>
+</body>
+</html>
